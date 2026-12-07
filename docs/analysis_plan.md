@@ -241,4 +241,11 @@ and the raw data stays out of the public repository.
   of the top-100 contractors by fiscal year (from the full award list).
   Contractor identity uses normalised names (analysis/names.py) because the
   tenderer ID is present on only 2.4% of award pages.
+- 7 Dec 2026 (before estimating): section 5.4 made stricter against mean
+  reversion. Exposure is measured **out of sample** on tenders advertised
+  Aug 2022 - Jul 2023 (PEs with >= 5 awards; beta-binomial shrinkage towards
+  the agency mean), and the change is estimated only on later data
+  (Aug 2023 - 4 Aug 2024 vs 5 Aug 2024 - May 2025) with PE and
+  advertisement-month fixed effects. The mean-reversion placebo becomes a fake
+  break at 5 Feb 2024 inside the later pre-period, using the same exposure.
 
