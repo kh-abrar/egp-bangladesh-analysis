@@ -13,7 +13,7 @@ This repository holds the data pipeline, the analysis plan and the analysis.
 |---|---|
 | Data collection | Done: 907,405 award notices (2012-2026); award pages for every contract signed Aug 2022 - Dec 2025 (321,098) plus a 1-in-10 sample for 2019 - Jul 2022 (29,954) |
 | [Analysis plan](docs/analysis_plan.md) | Written before the full-data analysis, with a change log |
-| RQ1: did competition change? | First estimates done ([single bids](reports/rq1_preliminary.md), [contractors](reports/rq1_contractors.md)); robustness checks in progress |
+| RQ1: did competition change? | First estimates done ([single bids](reports/rq1_preliminary.md), [contractors](reports/rq1_contractors.md), [dose-response](reports/rq1_dose_response.md)); robustness checks in progress |
 | RQ2: predicting single-bid tenders | Not started |
 
 ### First results (preliminary)
@@ -29,6 +29,11 @@ This repository holds the data pipeline, the analysis plan and the analysis.
 - Allowing for a linear time trend gives a smaller drop of 4.0 points
   (2.5-5.5); single bids were somewhat lower in FY2024 than in FY2023, though
   FY2020-FY2024 show no sustained decline (14-18%).
+- The offices that relied most on single bids before changed most: in the
+  third of offices with the highest single-bid share in Aug 2022 - Jul 2023,
+  the share fell from 30.0% to 11.9%, 12.6 points more than in the middle
+  third ([dose-response](reports/rq1_dose_response.md)); a placebo break in
+  February 2024 shows no such gap.
 - Tenders drew more bids (median 5 to 7), and each office's contracts spread
   across more winning firms (concentration down about 13%), but **the same
   established contractors kept winning at their usual rates**: no sign of a
@@ -44,6 +49,7 @@ python -m egp export                       # raw pages -> data/processed/*.parqu
 python analysis/sample.py                  # analysis sample + reports/qc.md
 python analysis/rq1_main.py                # single-bid estimates and figures
 python analysis/rq1_contractors.py         # contractor and concentration outcomes
+python analysis/rq1_dose.py                # which offices changed most
 ```
 
 ## Data source
