@@ -1,0 +1,146 @@
+# Bangladesh public procurement after August 2024
+
+Did competition and contractor concentration in Bangladesh's electronic
+government procurement (e-GP) change after the change of government on
+5 August 2024? And can we tell, when a tender is published, whether it will
+attract only one bid?
+
+This repository holds the data pipeline, the analysis plan and the analysis.
+
+## Status (7 December 2026)
+
+| Part | State |
+|---|---|
+| Data collection | Done: 907,405 award notices (2012-2026); award pages for every contract signed Aug 2022 - Dec 2025 (321,098) plus a 1-in-10 sample for 2019 - Jul 2022 (29,954) |
+| [Analysis plan](docs/analysis_plan.md) | Written before the full-data analysis, with a change log |
+| RQ1: did competition change? | First estimates done ([single bids](reports/rq1_preliminary.md), [contractors](reports/rq1_contractors.md)); robustness checks in progress |
+| RQ2: predicting single-bid tenders | Not started |
+
+### First results (preliminary)
+
+![Single-bid share by advertisement month](reports/fig_monthly_single_bid.png)
+
+- Within the same procuring office and month of the fiscal year, the share of
+  contracts that drew a **single bid fell by 7.3 percentage points** (95% CI
+  5.9-8.8) for tenders advertised between 5 Aug 2024 and 11 Mar 2025, from a
+  pre-period level of 15.9%. Procurement rules did not change in that window;
+  the revised e-GP Guidelines came in March 2025 and the new Public
+  Procurement Rules in September 2025.
+- Allowing for a linear time trend gives a smaller drop of 4.0 points
+  (2.5-5.5); single bids were somewhat lower in FY2024 than in FY2023, though
+  FY2020-FY2024 show no sustained decline (14-18%).
+- Tenders drew more bids (median 5 to 7), and each office's contracts spread
+  across more winning firms (concentration down about 13%), but **the same
+  established contractors kept winning at their usual rates**: no sign of a
+  reshuffle of winners after August 2024.
+
+These are first estimates; see the reports for intervals, tests and caveats.
+
+## Reproducing the analysis
+
+```powershell
+pip install -e ".[analysis]"
+python -m egp export                       # raw pages -> data/processed/*.parquet
+python analysis/sample.py                  # analysis sample + reports/qc.md
+python analysis/rq1_main.py                # single-bid estimates and figures
+python analysis/rq1_contractors.py         # contractor and concentration outcomes
+```
+
+## Data source
+
+The public, login-free contract-award pages of the national e-GP portal,
+[eprocure.gov.bd](https://www.eprocure.gov.bd/resources/common/SearchNOA.jsp),
+run by the Bangladesh Public Procurement Authority (BPPA).
+
+| Page | What it gives |
+|---|---|
+| `POST /SearchNoaServlet` (`keyword`, `pageNo`, `size`) | The award list, newest contract signing first: ministry, tender ID, title, procuring entity, method, district, signing date, contractor, value (crore BDT). ~906,800 awards, Jan 2012 to today (checked 29 Nov 2026). |
+| `GET /resources/common/ViewAwardedContracts.jsp?pkgLotId=..&tenderid=..` | One award: agency, funding, project, package, all dates, contract price (BDT), contractor and tenderer ID, beneficial owners, addresses, authorised officer, and **number of tenders sold / received / responsive**. |
+
+**Known break in the data.** The bid counts appear on award pages from 2012
+until about 21 December 2025 and are missing from pages after that. The
+parser records this per award in `has_bid_counts`.
+
+The portal does not answer from outside Bangladesh-facing networks in all
+cases (it refused cloud servers in testing), so the scraper is meant to run
+from an ordinary connection in Bangladesh.
+
+## Setup (Windows)
+
+```powershell
+cd E:\Ce\procurement
+py -m venv .venv
+.venv\Scripts\activate
+pip install -e ".[dev]"
+pytest                      # 16 tests, run on saved real pages
+```
+
+## Collecting the data
+
+Everything goes into one SQLite file, `data/raw/egp.sqlite`: every page as
+downloaded (gzip + SHA-256), plus an index of awards. Every command can be
+stopped with Ctrl+C and resumed by running it again.
+
+```powershell
+# 1. Smoke test: two list pages (200 awards), then look at the database
+python -m egp list --end-page 2
+python -m egp status
+
+# 2. The full award list: ~9,070 requests, roughly 3-5 hours at 1 request/s
+python -m egp list
+
+# 3. Award detail pages (one request per award), newest first.
+#    Start with a window or a deterministic 1-in-N sample; the log prints an ETA.
+python -m egp details --since 2022-08-01 --until 2025-12-31 --sample 10
+python -m egp details --since 2022-08-01 --until 2025-12-31 --delay 0.5 --max-hours 12   # rest, in daily sessions
+
+# 4. Parse the raw pages into tables in data/processed/
+python -m egp export                  # Parquet; add --format csv for CSV
+```
+
+To pick up awards signed since the last run: `python -m egp list --refetch --stop-when-known`.
+
+Keep the computer awake during long runs (Settings > System > Power).
+
+### Politeness
+
+One request at a time, at least `--delay` seconds apart (default 1.0),
+exponential backoff on errors, and a User-Agent naming the project. The
+portal answers award pages in about 0.05 s, so `--delay 0.5` (about two
+requests a second, one at a time) is still light; don't go below 0.5 or run
+several copies at once.
+
+Long runs can be split into daily sessions: `--max-hours 12` stops cleanly
+after 12 hours, and the same command resumes where it stopped.
+
+### Notes on the list crawl
+
+The list is ordered newest first and grows while the crawl runs. New awards
+push older rows onto later pages, so a crawl from page 1 onward sees some rows
+twice (stored once) rather than missing them. `status` compares the number of
+awards stored with the number the portal reports.
+
+## Outputs of `egp export`
+
+| File | One row per | Key columns |
+|---|---|---|
+| `awards_list` | award (tender, lot) in the list | `tender_id`, `pkg_lot_id`, `procuring_entity`, `procurement_method`, `district`, `contract_signed`, `awardee`, `value_crore` |
+| `award_details` | award with a fetched detail page | the above plus `agency`, `award_type`, `budget_source`, `development_partner`, `advertised`, `noa_date`, `tenders_sold`, `tenders_received`, `tenders_responsive`, `has_bid_counts`, `contract_price`, `contractor_name`, `tenderer_id`, `contractor_address`, `sha256` |
+| `beneficial_owners` | owner listed on an award (newer pages only) | `tender_id`, `pkg_lot_id`, `name`, `designation`, `share_pct`, `country` |
+
+## Prior work
+
+- Transparency International Bangladesh (2023). *e-Government Procurement in
+  Bangladesh: A Trend Analysis of Competitiveness (2012-2023)*. 455,633 awards
+  scraped from the same portal; descriptive.
+- Transparency International Bangladesh (2025). *e-Procurement in Bangladesh:
+  Market Concentration, Collusion, and Political Influence*. 2012-2024.
+- Abdallah, W. (2015). Effect of electronic public procurement: evidence from
+  Bangladesh. IGC working paper.
+
+## Coverage caveat
+
+e-GP covers only part of public procurement: TIB estimates 20-35% by value,
+with direct procurement, international competitive bidding and most very
+large contracts handled outside it. Results describe e-GP tenders, not all
+public spending.
