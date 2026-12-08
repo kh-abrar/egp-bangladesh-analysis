@@ -14,7 +14,7 @@ This repository holds the data pipeline, the analysis plan and the analysis.
 | Data collection | Done: 907,405 award notices (2012-2026); award pages for every contract signed Aug 2022 - Dec 2025 (321,098) plus a 1-in-10 sample for 2019 - Jul 2022 (29,954) |
 | [Analysis plan](docs/analysis_plan.md) | Written before the full-data analysis, with a change log |
 | RQ1: did competition change? | First estimates done ([single bids](reports/rq1_preliminary.md), [contractors](reports/rq1_contractors.md), [dose-response](reports/rq1_dose_response.md), [robustness](reports/rq1_robustness.md)); write-up to do |
-| RQ2: predicting single-bid tenders | Not started |
+| RQ2: predicting single-bid tenders | First results done ([results](reports/rq2_results.md)); write-up to do |
 
 ### First results (preliminary)
 
@@ -47,6 +47,15 @@ This repository holds the data pipeline, the analysis plan and the analysis.
   established contractors kept winning at their usual rates**: no sign of a
   reshuffle of winners after August 2024.
 
+- **Prediction (RQ2).** Using only what is known when a tender is published,
+  a model frozen in August 2023 predicted the next year well (ROC-AUC 0.83;
+  predicted 14.4% single bids vs 14.0% actual). The same model frozen in
+  August 2024 still ranked tenders by risk (ROC-AUC 0.79) but expected 12.8%
+  single bids when only 6.8% happened: the pattern it had learned stopped
+  holding after August 2024 ([results](reports/rq2_results.md)).
+
+![Frozen vs retrained predictions](reports/fig_rq2_monthly.png)
+
 These are first estimates; see the reports for intervals, tests and caveats.
 
 ## Reproducing the analysis
@@ -59,6 +68,7 @@ python analysis/rq1_main.py                # single-bid estimates and figures
 python analysis/rq1_contractors.py         # contractor and concentration outcomes
 python analysis/rq1_dose.py                # which offices changed most
 python analysis/rq1_robustness.py          # robustness and subgroups
+python analysis/rq2_model.py               # RQ2 prediction models (~10 min)
 ```
 
 ## Data source
