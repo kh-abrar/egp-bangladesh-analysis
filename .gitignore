@@ -6,3 +6,13 @@ __pycache__/
 .idea/
 # Scraped data stays local (large; regenerate with `python -m egp ...`)
 data/
+# LaTeX build files and the Overleaf upload zip
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.bbl
+report/*.blg
+report/*.fls
+report/*.fdb_latexmk
+*.zip

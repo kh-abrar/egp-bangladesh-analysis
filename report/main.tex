@@ -1,0 +1,709 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+\newtheorem{proposition}{Proposition}
+\newcommand{\pp}{\,pp}
+\DeclareMathOperator{\E}{\mathbb{E}}
+
+\title{Did Competition in Bangladesh's Public Procurement Change after August 2024?\\[4pt]
+\large Evidence from 900,000 e-GP Contract Awards}
+\author{Khandaker Abrar\\[2pt]
+\small Code and data pipeline: \url{https://github.com/kh-abrar/egp-bangladesh-analysis}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Bangladesh's government changed on 5 August 2024. I ask whether competition in public
+procurement changed with it. I collected every contract-award notice published on the national
+electronic procurement (e-GP) portal (907,405 awards, 2012--2026) and the award page of every
+contract signed between August 2022 and December 2025 (321,098), which records how many bids each
+tender received. Comparing each procuring office with itself, and each month of the fiscal year
+with the same month in other years, the share of tenders that attracted only one bid fell by
+7.3 percentage points (95\% CI 5.9--8.8) for tenders advertised between 5 August 2024 and
+11 March 2025, from 15.9\% before. Procurement rules did not change during that window. The fall
+is largest where single bids had been most common: offices in the top third of pre-period
+single-bid rates fell from 30.0\% to 11.9\%, 12.6 points more than the middle third, while a
+placebo break shows no such gap. The result survives every pre-specified robustness check.
+Tenders drew more bids and contracts spread across more firms, but the same established
+contractors kept winning at their usual rates: I find no reshuffle of winners. A prediction model
+frozen in August 2024 still ranked tenders by risk but expected almost twice as many single-bid
+tenders as occurred, while the same model frozen a year earlier predicted the following year
+accurately.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%==============================================================================
+\section{Introduction}
+%==============================================================================
+
+A tender that attracts only one bid is the most widely used warning sign in public
+procurement. It does not prove wrongdoing, but it is where restricted access, tailored
+specifications and collusion show up first \citep{fazekas2016,fazekas2020}. Changes in who holds
+power can change these patterns: \citet{coviello2017} show that the longer Italian mayors stay
+in office, the more often their municipalities' tenders end with a single bidder and a local
+winner.
+
+On 5 August 2024 Bangladesh's government fell after mass protests. This paper uses that
+moment to ask two questions:
+
+\begin{description}[leftmargin=1.2cm,labelwidth=1cm]
+\item[RQ1] Did competition in e-GP tenders change after 5 August 2024, and did the market
+open to contractors who were not winning before?
+\item[RQ2] Using only what is known when a tender is published, how well can we predict
+whether it will receive a single bid, and does a model trained before August 2024 still work
+afterwards?
+\end{description}
+
+Transparency International Bangladesh has documented low competition and high concentration in
+e-GP \citep{tib2023,tib2025}, and reports that the largest contractors tend to change when
+political leadership changes. Those studies are descriptive. As far as I can find, no study has
+tested whether the 2024 transition changed competition, using office-level comparisons, a
+pre-registered-style analysis plan and placebo tests.
+
+\paragraph{Findings.}
+\begin{enumerate}
+\item The single-bid share fell by 7.3 points (46\% of its pre-period level) for tenders
+advertised in the seven months after the change of government, before any procurement rule
+changed. The break is visible in the first month (Figure~\ref{fig:monthly}).
+\item The fall is largest where single bids had been most common, whether offices are grouped
+by their own past rates, by agency (Roads \& Highways $-20.8$ points from 28.0\%) or by division
+(Dhaka and Chattogram about $-9$).
+\item Bids per tender rose by about 63\%, and within each office contracts spread across more
+firms (concentration down 13\%). But the share of contracts won by each office's established
+contractors did not change, firms new to e-GP gained less than one point of share, and the
+national top-100 list turned over at its normal rate.
+\item A model frozen in August 2024 over-predicted single bids by a factor of almost two in the
+following year, while the same model frozen in August 2023 was well calibrated. The ranking of
+tenders by risk survived; the level did not.
+\end{enumerate}
+
+The analysis plan (\texttt{docs/analysis\_plan.md} in the repository) was written after data
+collection and a descriptive look at a 10\% sample, and before the main estimates; every later
+change is listed in its change log with the reason.
+
+%==============================================================================
+\section{Background}
+%==============================================================================
+
+\subsection{e-GP in Bangladesh}
+
+The national e-GP system, run by the Bangladesh Public Procurement Authority (BPPA), has handled
+electronic tendering since 2011. Each award is published as a public Notification of Award
+\citep{egp_portal}. Before 2025 e-GP covered only part of public procurement; TIB estimates
+20--35\% by value \citep{tib2023}. Results here describe e-GP tenders, not all public spending.
+Most contracts are small and local: rural roads, school buildings and office supplies, procured
+by procuring entities (PEs; about 6,700 appear in the award pages collected here) such as district offices of the Local Government
+Engineering Department. Common methods are the Open Tendering Method (OTM), the Limited
+Tendering Method (LTM) and requests for quotation (RFQ).
+
+\subsection{Policy timeline}
+
+Table~\ref{tab:timeline} lists the events that could also affect competition. The key point for
+identification is that the first seven months after the change of government saw no change in
+procurement rules.
+
+\begin{table}[H]
+\centering
+\caption{Policy timeline}
+\label{tab:timeline}
+\small
+\begin{tabular}{p{3.2cm}p{11.2cm}}
+\toprule
+Date & Event \\
+\midrule
+5 Aug 2024 & Change of government \\
+12 Mar 2025 & e-GP Guidelines (Revised) 2025 gazetted \\
+4 May 2025 & Public Procurement (Amendment) Ordinance 2025 promulgated, not yet in force \\
+28 Sep 2025 & Amended Act and Public Procurement Rules 2025 take effect: e-GP mandatory for all
+procurement, beneficial-ownership disclosure, removal of the $\pm$10\% bid-price band \\
+Nov--Dec 2025 & Award pages stop showing bid counts (observed in the data) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+I therefore split the post-period into Post1 (5 August 2024 -- 11 March 2025, the primary
+estimand) and Post2 (12 March -- 31 May 2025). The period after 28 September 2025 cannot be
+estimated cleanly (Section~\ref{sec:sample}).
+
+%==============================================================================
+\section{Data}
+%==============================================================================
+
+\subsection{Collection}
+
+I wrote a scraper for the two public, login-free pages of the e-GP portal: the award list and
+each award's detail page \citep{repo}. It sends one request at a time with a fixed delay, backs
+off on errors, stores every page as downloaded (gzip-compressed, with a SHA-256 checksum) and
+parses tables from the stored pages, so parser fixes never require a new download. Collection
+ran from 29 November to 5 December 2026 with zero failed pages:
+
+\begin{itemize}
+\item the full award list: 907,405 awards signed between 2012 and November 2026;
+\item the detail page of every award signed 1 August 2022 -- 31 December 2025 (321,098);
+\item a 1-in-10 sample (tender ID divisible by 10) of awards signed 1 January 2019 --
+31 July 2022 (29,954), used for longer pre-trends.
+\end{itemize}
+
+Each detail page records the agency, PE, district, procurement method, award type (goods, works,
+services), funding source, development partner, project, the dates of advertisement,
+notification and signing, the contract price, the contractor and, until late 2025, the number of
+tenders sold, received and responsive.
+
+\paragraph{Ethics.} Only public pages were read, one request at a time. Newer award pages name
+individual company owners and officials; results are reported for agencies, offices and
+anonymised contractor keys only, and raw data are kept out of the public repository.
+
+\subsection{Analysis sample}
+\label{sec:sample}
+
+\paragraph{Timing.} Bidders respond to conditions when a tender is advertised, so event time is
+the advertisement date. The median advertisement-to-signing lag is 54 days and the 95th
+percentile 132 days.
+
+\paragraph{Complete cohorts.} Awards were collected by signing date, so a cohort of tenders
+advertised in month $m$ is complete only if almost all were signed inside the collected window.
+With bid counts reliable until 31 October 2025 (they are present for 100\% of awards signed
+through September 2025, 98.9\% in October, 85.2\% in November and 26.4\% in December), the last
+complete advertisement month is May 2025. This is why the period after the 2025 rules cannot be
+estimated cleanly.
+
+\paragraph{Sample.} Table~\ref{tab:sample} shows the steps. I keep PEs that had at least one award
+before 5 August 2024, because e-GP became mandatory for all agencies in September 2025 and new
+entrants could change the population. Direct procurement is single-source by design and is
+excluded.
+
+\begin{table}[H]
+\centering
+\caption{Construction of the RQ1 sample}
+\label{tab:sample}
+\small
+\begin{tabular}{lr}
+\toprule
+Step & Awards \\
+\midrule
+Signed 1 Aug 2022 -- 31 Oct 2025 & 304,505 \\
++ advertisement month complete (Aug 2022 -- May 2025) & 278,723 \\
++ PE active before 5 Aug 2024 & 271,106 \\
++ bid counts present and consistent & 271,106 \\
++ not direct procurement, contract in BDT & 271,020 \\
+\midrule
+Procuring entities & 4,873 \\
+Before 5 Aug 2024 / Post1 / Post2 & 192,128 / 52,361 / 26,531 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==============================================================================
+\section{Empirical strategy}
+%==============================================================================
+
+\subsection{Main model}
+
+For award $i$ at PE $p$, advertised at time $t$,
+\begin{equation}
+\label{eq:main}
+Y_{ipt} = \alpha_p + \gamma_{f(t)} + \beta_1\,\text{Post1}_t + \beta_2\,\text{Post2}_t
++ X_i'\delta + \varepsilon_{ipt},
+\end{equation}
+where $Y$ is an indicator for a single bid received, $\alpha_p$ are PE fixed effects (each office
+is compared with itself), $\gamma_{f(t)}$ are fixed effects for the month of the fiscal year
+(July = 1, \dots, June = 12) that absorb the strong end-of-year rush, and $X_i$ contains
+procurement method, award type, budget type and a development-partner indicator. $\beta_1$ is
+the primary estimand. Standard errors are clustered by PE. Contract price is not used, as an
+outcome or a control, because competition itself sets it.
+
+\subsection{Event study}
+
+Quarter indicators replace the Post dummies, with calendar-quarter fixed effects. Because a
+single reference quarter is collinear with seasonal fixed effects, the reference is all four
+quarters of fiscal year 2024 (July 2023 -- June 2024): each coefficient compares a quarter with the
+same quarter of FY2024.
+
+\subsection{Dose-response}
+
+If the change of government mattered, the offices that relied most on single bids should change
+most. Measuring each office's exposure on the same data used as the comparison period would build
+in regression to the mean, so exposure is measured out of sample: each PE's single-bid share on
+tenders advertised August 2022 -- July 2023, shrunk towards its agency's mean
+(Appendix~\ref{app:shrink}). Offices are split into terciles, and the change is estimated only on
+later data (August 2023 -- 4 August 2024 versus 5 August 2024 -- May 2025):
+\begin{equation}
+Y_{ipt} = \alpha_p + \mu_t + \sum_{k\in\{\text{low},\text{high}\}} \theta_k\,
+(\text{Post}_t \times \mathbb{1}[\text{tercile}_p = k]) + X_i'\delta + \varepsilon_{ipt},
+\end{equation}
+with advertisement-month fixed effects $\mu_t$ and the middle tercile as reference. A placebo
+uses the same exposure and a fake break on 5 February 2024.
+
+\subsection{Contractors and concentration}
+
+Contractor identity uses normalised names (honorifics, legal-form words and punctuation removed;
+72,028 raw names map to 55,776 keys), because a contractor ID appears on only 2.4\% of pages.
+\begin{itemize}
+\item \emph{Repeat winner}: the winner had won at the same PE in the 24 months before the
+advertisement date (rolling, so it means the same thing before and after).
+\item \emph{New winner}: the winner had never won an e-GP contract before.
+\item \emph{Concentration}: Herfindahl--Hirschman index (HHI) of contract value across winners,
+top winner's share and distinct winners per award, by PE and half-year.
+\end{itemize}
+
+\subsection{Inference and robustness}
+
+Besides PE-clustered standard errors, I report a restricted wild cluster bootstrap
+\citep{cameron2008,roodman2019} for $\beta_1$ (Appendix~\ref{app:wild}), two-way clustering by PE
+and month, and the pre-specified robustness checks listed in Table~\ref{tab:robust}.
+Heterogeneity p-values are adjusted with Benjamini--Hochberg.
+
+%==============================================================================
+\section{Results: competition (RQ1)}
+%==============================================================================
+
+\subsection{Single bids}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_monthly_single_bid.png}
+\caption{Share of awards with a single bid, by month of advertisement. Before August 2022 the
+1-in-10 sample is shown (months with at least 100 tenders). Dashed lines mark the change of
+government and the revised e-GP Guidelines.}
+\label{fig:monthly}
+\end{figure}
+
+Figure~\ref{fig:monthly} shows the raw series. Between 2019 and mid-2024 the single-bid share moved
+between about 10\% and 21\%, peaking every April--June. Tenders advertised in August 2024 had a
+single-bid share of 6.8\%, and the share stayed between 5\% and 9\%; the 2025 end-of-year peak
+almost disappeared. By fiscal year of advertisement the share was 16.6\%, 15.4\%, 15.8\%,
+17.8\% and 14.0\% in FY2020--FY2024, and 7.7\% in FY2025; the median number of bids rose from
+4--5 to 7.
+
+\begin{table}[H]
+\centering
+\caption{Change in the single-bid share (percentage points, 95\% CI). Post1: tenders advertised
+5 Aug 2024 -- 11 Mar 2025; Post2: 12 Mar -- 31 May 2025. Pre-period mean 15.9\%.}
+\label{tab:main}
+\small
+\begin{tabular}{lcc}
+\toprule
+Model & Post1 & Post2 \\
+\midrule
+PE + fiscal-month FE & $-8.4$ [$-9.9$, $-6.9$] & $-11.0$ [$-12.9$, $-9.1$] \\
++ controls (\textbf{main}) & $\mathbf{-7.3}$ [$-8.8$, $-5.9$] & $-8.9$ [$-10.5$, $-7.4$] \\
++ linear monthly trend (conservative) & $-4.0$ [$-5.5$, $-2.5$] & $-5.3$ [$-7.3$, $-3.3$] \\
+\midrule
+Placebo break 5 Aug 2023 (pre-period only) & \multicolumn{2}{c}{$-2.2$ [$-3.3$, $-1.2$]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:main} gives the main estimate: $-7.3$ points, or 46\% of the pre-period level. The
+log number of bids rose by 0.49 (about 63\%) and the share of tenders with a single
+\emph{responsive} bid fell by 7.6 points from 23.4\%.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_event_study.png}
+\caption{Event study: single-bid share relative to the same quarter of FY2024 (grey). 95\%
+intervals from PE-clustered standard errors.}
+\label{fig:event}
+\end{figure}
+
+\paragraph{Pre-trend.} The event study (Figure~\ref{fig:event}) shows that FY2023 quarters were
+1.4--3.2 points above FY2024 (joint test $p=0.0001$), and the placebo break in August 2023 gives
+$-2.2$ points. Single bids were therefore somewhat lower in FY2024 than in FY2023. The longer
+series does not show a sustained decline (FY2020--FY2024 between 14\% and 18\%), so I treat FY2023
+as a high year rather than the start of a trend. Fitting a linear trend through the whole
+2022--2025 window gives a conservative lower bound of $-4.0$ points. The post-August quarters are
+3.7--8.8 points below the same quarters of FY2024, about three times the size of the placebo.
+
+\subsection{Which offices changed most}
+
+\begin{table}[H]
+\centering
+\caption{Dose-response by office exposure (single-bid share on tenders advertised Aug 2022 --
+Jul 2023, shrunk; offices with at least five such tenders: 2,338 PEs; 151,978 awards in the
+comparison).}
+\label{tab:dose}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Tercile & Exposure & Aug 2023--Jul 2024 & Aug 2024--May 2025 & Change \\
+\midrule
+Low & 0.0--3.0\% & 3.0\% & 2.9\% & $-0.1$ \\
+Middle & 3.0--14.5\% & 7.6\% & 4.6\% & $-3.0$ \\
+High & 14.6--100\% & 30.0\% & 11.9\% & $-18.1$ \\
+\midrule
+\multicolumn{5}{l}{Difference-in-differences vs middle tercile (pp, 95\% CI)} \\
+\quad After 5 Aug 2024 & \multicolumn{2}{c}{Low: $+2.7$ [1.1, 4.3]} & \multicolumn{2}{c}{High: $\mathbf{-12.6}$ [$-15.4$, $-9.9$]} \\
+\quad Placebo break 5 Feb 2024 & \multicolumn{2}{c}{Low: $+0.4$ [$-1.2$, 1.9]} & \multicolumn{2}{c}{High: $+0.3$ [$-2.8$, 3.5]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Offices in the top third fell from 30.0\% to 11.9\%, 12.6 points more than the middle third
+(Table~\ref{tab:dose}). The placebo break shows no gap, so this is neither offices drifting apart
+nor regression to the mean. The small rise for the low tercile reflects a floor: its single-bid
+share was already 3\%.
+
+\subsection{Robustness and heterogeneity}
+
+\begin{table}[H]
+\centering
+\caption{Robustness: each row changes one thing in the main model (pp, 95\% CI). The main
+model uses 270,738 of the 271,020 sample awards: awards at offices with a single award are
+dropped as singletons, since PE fixed effects absorb them.}
+\label{tab:robust}
+\small
+\begin{tabular}{lrcc}
+\toprule
+Specification & Awards & Post1 & Post2 \\
+\midrule
+Main model & 270,738 & $-7.3$ [$-8.8$, $-5.9$] & $-8.9$ [$-10.5$, $-7.4$] \\
+Timing by signing date & 294,589 & $-5.7$ [$-7.3$, $-4.1$] & $-8.7$ [$-10.0$, $-7.4$] \\
+Including PEs first seen after 5 Aug 2024 & 278,192 & $-7.4$ [$-8.8$, $-6.0$] & $-8.9$ [$-10.4$, $-7.3$] \\
+Excluding June tenders & 258,255 & $-7.2$ [$-8.6$, $-5.8$] & $-8.9$ [$-10.4$, $-7.3$] \\
+Control: PE's tenders that quarter & 270,738 & $-7.2$ [$-8.7$, $-5.8$] & $-8.8$ [$-10.4$, $-7.3$] \\
+Excluding the largest 10\% of PEs & 101,584 & $-6.0$ [$-7.0$, $-5.1$] & $-5.4$ [$-6.7$, $-4.2$] \\
+Two-way clustering (PE, month) & 270,738 & $-7.3$ [$-8.9$, $-5.7$] & $-8.9$ [$-11.4$, $-6.5$] \\
+\midrule
+Logit, PE + fiscal-month FE & \multicolumn{3}{l}{odds ratio 0.33 for both periods (15.9\% $\to$ 5.9\%)} \\
+Wild cluster bootstrap (9,999 draws) & \multicolumn{3}{l}{Post1: $p < 0.0001$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The estimate is stable across specifications (Table~\ref{tab:robust}). Controlling for each
+office's number of tenders matters little, so the fall is not explained by fewer projects leaving
+more bidders per tender. Excluding the largest offices lowers both the baseline (14.2\%) and the
+estimate.
+
+\begin{table}[H]
+\centering
+\caption{Heterogeneity, Post1 (pp, 95\% CI). All Benjamini--Hochberg adjusted $p<0.01$ except RFQ.}
+\label{tab:het}
+\small
+\begin{tabular}{llrcc}
+\toprule
+Split & Group & Awards & Pre mean & Post1 \\
+\midrule
+Method & Open (OTM) & 138,350 & 23.2\% & $-9.9$ [$-12.6$, $-7.2$] \\
+ & Limited (LTM) & 129,319 & 7.5\% & $-3.8$ [$-4.8$, $-2.8$] \\
+ & RFQ & 2,745 & 14.9\% & $-4.4$ [$-12.0$, 3.3] \\
+Award type & Works & 221,135 & 15.4\% & $-7.1$ [$-8.3$, $-6.0$] \\
+ & Goods & 49,026 & 18.0\% & $-6.7$ [$-11.4$, $-2.0$] \\
+Division & Dhaka & 94,064 & 20.8\% & $-8.6$ [$-11.8$, $-5.3$] \\
+ & Chattogram & 53,998 & 19.3\% & $-9.1$ [$-11.9$, $-6.3$] \\
+ & Rajshahi & 31,174 & 7.9\% & $-2.9$ [$-4.4$, $-1.4$] \\
+ & Rangpur & 20,608 & 7.5\% & $-3.3$ [$-5.0$, $-1.7$] \\
+Agency & LGED & 63,322 & 8.8\% & $-5.1$ [$-6.6$, $-3.7$] \\
+ & Public Works Department & 41,223 & 32.7\% & $-7.7$ [$-10.9$, $-4.5$] \\
+ & Roads \& Highways Department & 15,276 & 28.0\% & $-20.8$ [$-30.6$, $-11.1$] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The fall appears in every method, award type, division and large agency, and is largest where
+single bids had been most common (Table~\ref{tab:het}; full table in
+\texttt{reports/rq1\_robustness.md}). The Public Works Department fell a further 15.4 points in
+Post2.
+
+\subsection{Contractors: more competition, same winners}
+
+\begin{table}[H]
+\centering
+\caption{Contractor outcomes. Award-level estimates use the main model; concentration uses a
+PE $\times$ half-year panel (PE and season FE, log number of awards, weighted by awards).}
+\label{tab:contractors}
+\small
+\begin{tabular}{lccc}
+\toprule
+Outcome & Pre mean & Post1 & Post2 \\
+\midrule
+Repeat winner at the PE (pp) & 53.8\% & $+0.8$ [$-0.7$, 2.4] & $+0.7$ [$-0.8$, 2.2] \\
+New to e-GP (pp) & 6.0\% & $+0.4$ [0.0, 0.8] & $+0.7$ [0.3, 1.2] \\
+HHI of contract value & 0.176 & $-0.022$ (0.005) & $-0.040$ (0.006) \\
+Top winner's share & 0.287 & $-0.023$ (0.007) & $-0.044$ (0.008) \\
+Distinct winners per award & 0.570 & $+0.063$ (0.005) & $+0.056$ (0.006) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Within each office, contracts spread across more firms: HHI fell by 13\% in Post1 and 23\% in
+Post2 (Table~\ref{tab:contractors}). But winners did not change. The repeat-winner share stayed at its pre-period level, and firms
+new to e-GP gained only 0.4--0.7 points. With a fixed cut-off instead of a rolling window, the
+share of Post1 awards won by contractors that had won at the same office in the 24 months before
+5 August 2024 was 48.0\%, against 46.3\% in the same calculation with a cut-off one year earlier. Nationally, last year's top 100 contractors
+took 18.9\% of FY2025 contract value with 42\% of the top-100 list carried over, within the range
+of FY2022--FY2024 (17.4--20.1\%, 44--47\%). This contrasts with the reshuffle of top contractors
+after leadership changes that \citet{tib2025} describe for earlier periods.
+
+%==============================================================================
+\section{Prediction (RQ2)}
+%==============================================================================
+
+\subsection{Setup}
+
+The task is to predict, at publication, whether a tender will receive a single bid. Features are
+limited to what is known then: procurement method, award type, agency, district, division,
+budget type, development partner, project flag, fiscal month, package name (TF-IDF), and the
+office's and agency's track record. Track-record features are computed as of the advertisement
+date from awards already \emph{signed} before it, so no feature looks into the future. Contract
+price, contractor and documents sold are excluded as leakage. The frame has 278,759 tenders
+advertised August 2022 -- May 2025; the office track record alone correlates 0.40 with the
+outcome.
+
+Models: regularised logistic regression on one-hot categoricals, scaled numerics and TF-IDF;
+LightGBM \citep{ke2017} on tabular features; and LightGBM with an out-of-fold text score. Two frozen
+models are compared: one trained on everything signed before 5 August 2023 and tested on tenders
+advertised August 2023 -- May 2024 (a normal year), and one trained on everything signed before
+5 August 2024 and tested on August 2024 -- May 2025. A random 20\% of each training set is held out
+for early stopping and conformal calibration.
+
+\subsection{Results}
+
+\begin{table}[H]
+\centering
+\caption{Frozen models: a normal year vs across the change of government.}
+\label{tab:rq2}
+\small
+\begin{tabular}{llccccc}
+\toprule
+Frozen at & Model & Actual & Predicted & ROC-AUC & PR-AUC & Top-10\% precision \\
+\midrule
+5 Aug 2023 & Logistic + TF-IDF & 14.0\% & 15.9\% & 0.825 & 0.428 & 51.4\% \\
+ & LightGBM & 14.0\% & 13.5\% & 0.813 & 0.416 & 48.4\% \\
+ & LightGBM + text & 14.0\% & 14.4\% & 0.825 & 0.435 & 50.2\% \\
+\midrule
+5 Aug 2024 & Logistic + TF-IDF & 6.8\% & 12.5\% & 0.785 & 0.234 & 25.9\% \\
+ & LightGBM & 6.8\% & 11.5\% & 0.793 & 0.234 & 23.3\% \\
+ & LightGBM + text & 6.8\% & 12.8\% & 0.794 & 0.238 & 25.6\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_rq2_monthly.png}
+\caption{Left: actual single-bid share and the mean prediction of a model frozen each August and
+of a model retrained every month. Right: PR-AUC by month.}
+\label{fig:rq2}
+\end{figure}
+
+A model frozen in August 2023 predicted the next year well: 14.4\% predicted against 14.0\% actual,
+ROC-AUC 0.825, half of the top decile of predicted risk ending with a single bid
+(Table~\ref{tab:rq2}). The same model frozen in August 2024 still ranked tenders sensibly
+(ROC-AUC 0.794; PR-AUC 3.5 times the base rate, against 3.1 times before) but predicted 12.8\%
+single bids when 6.8\% occurred; expected calibration error rose from 0.042 to 0.067. Month by month (Figure~\ref{fig:rq2}), a model retrained every
+month also over-predicted after August 2024 and caught up only slowly, because almost all of its
+training data came from before. Text features add little to the tabular model.
+
+\paragraph{Conformal prediction.} Split conformal prediction sets at 90\%, Mondrian by method
+group (Appendix~\ref{app:conformal}), kept marginal coverage close to target (88.2\% in the normal
+year, 89.7\% after), but coverage of single-bid tenders fell from 42.7\% to 35.5\%. Marginal
+coverage hides the shift because single bids became rarer; the class that carries the risk is
+the one the sets miss.
+
+%==============================================================================
+\section{Discussion}
+%==============================================================================
+
+\paragraph{Interpretation.} Three findings fit together. Competition rose immediately and most
+where it had been weakest; the rise happened before any rule changed; and the same established
+contractors kept winning. This is consistent with a loosening of whatever had kept other bidders
+away (informal pressure, protected arrangements or collusion among local firms) rather than a
+transfer of contracts from one political network to another. The prediction results say the same
+thing from another angle: the features that marked a tender as risky still did so, but each
+marker became much less likely to end in a single bid.
+
+\paragraph{Limitations.}
+\begin{itemize}
+\item \emph{Causality.} The change of government bundles many shocks: new officials, anti-corruption
+pressure, disruption of political networks, and macroeconomic stress. The design rules out
+seasonality, office composition, volume and the 2025 legal reforms as explanations of the Post1
+fall, but it cannot say which part of the transition mattered.
+\item \emph{Pre-trend.} FY2024 was lower than FY2023. The conservative trend-adjusted estimate
+($-4.0$ points) is a lower bound.
+\item \emph{Coverage.} e-GP covered a minority of procurement by value before 2025, and the
+largest contracts are often outside it.
+\item \emph{Identity.} Contractors are matched by normalised names; generic names can merge
+different firms nationally, though office-level comparisons are much less affected. Political
+connections are not observed.
+\item \emph{Transparency.} Bid counts disappeared from award pages in late 2025, so the period
+after the 2025 rules cannot be studied with these data. That removal is itself worth noting.
+\end{itemize}
+
+\paragraph{Implications.} Single-bid rates are a cheap, public monitoring indicator, and this
+episode shows they respond quickly to changes in the political environment. A risk model used for
+monitoring has to be recalibrated regularly; a model trained in one regime will misjudge the
+level of risk in the next. Restoring bid counts to the award pages would keep this kind of
+monitoring possible.
+
+%==============================================================================
+\section{Conclusion}
+%==============================================================================
+
+Using every e-GP award notice since 2012 and the bid counts of every contract signed from August
+2022 to December 2025, I find that the share of single-bid tenders in Bangladesh fell by about
+half after 5 August 2024, before procurement rules changed, and fell most where single bids had
+been most common. More firms bid and contracts spread across more of them, but the same
+established contractors kept winning. A prediction model trained before the change ranked tenders
+sensibly afterwards but overstated their risk by a factor of almost two.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+%==============================================================================
+\section{Mathematical appendix}
+%==============================================================================
+
+\subsection{Linear probability model with high-dimensional fixed effects}
+
+Write \eqref{eq:main} as $y = D\alpha + W\beta + \varepsilon$, where $D$ holds the PE and
+fiscal-month indicators and $W$ the regressors of interest and controls. By the
+Frisch--Waugh--Lovell theorem, with $M_D = I - D(D'D)^{-1}D'$,
+\begin{equation}
+\hat\beta = (W'M_D W)^{-1} W' M_D y,
+\end{equation}
+so $\beta$ can be estimated from variables demeaned within the fixed effects, without forming
+$D$. With two sets of fixed effects the demeaning is done by alternating projections until
+convergence \citep{pyfixest}. The linear probability model estimates average changes in a
+probability directly; the logit check in Table~\ref{tab:robust} confirms that the sign and size
+are not an artefact of linearity.
+
+\subsection{Cluster-robust variance}
+
+With $G$ clusters (PEs), demeaned regressors $\tilde W_g$ and residuals $\hat u_g$ for cluster
+$g$, the CRV1 estimator is
+\begin{equation}
+\widehat{V}(\hat\beta) = \frac{G}{G-1}\,\frac{N-1}{N-K}\,
+(\tilde W'\tilde W)^{-1}\Big(\sum_{g=1}^{G} \tilde W_g'\hat u_g \hat u_g'\tilde W_g\Big)
+(\tilde W'\tilde W)^{-1}.
+\end{equation}
+It allows any correlation of errors within an office (for example, the same staff writing
+every tender) and assumes independence across offices.
+
+\subsection{Restricted wild cluster bootstrap}
+\label{app:wild}
+
+To test $H_0\colon\beta_1=0$ without relying on the asymptotic normal approximation, I use the
+restricted wild cluster bootstrap \citep{cameron2008,roodman2019}. Partial out everything except
+Post1 (fixed effects, controls, Post2) from both the outcome and Post1, giving $\tilde y$ and
+$\tilde x$. Then $\hat\beta_1 = \sum_i \tilde x_i \tilde y_i / \sum_i \tilde x_i^2$. Under $H_0$
+the restricted residuals are $\tilde y$ itself. For each draw $b$, multiply each cluster's
+residuals by an independent Rademacher weight $v_g^{(b)}\in\{-1,+1\}$:
+$y^{*(b)}_i = v_{g(i)}^{(b)}\tilde y_i$. Define the cluster sums
+\[
+S_g = \sum_{i\in g}\tilde x_i\tilde y_i, \qquad Q_g = \sum_{i\in g}\tilde x_i^2, \qquad
+Q=\sum_g Q_g .
+\]
+Then
+\[
+\beta^{*(b)} = \frac{\sum_g v_g^{(b)} S_g}{Q}, \qquad
+\widehat V^{*(b)} = \frac{G}{G-1}\,\frac{\sum_g \big(v_g^{(b)}S_g - \beta^{*(b)} Q_g\big)^2}{Q^2},
+\qquad t^{*(b)} = \frac{\beta^{*(b)}}{\sqrt{\widehat V^{*(b)}}} .
+\]
+The p-value is the share of draws with $|t^{*(b)}| \ge |\hat t|$. Each draw costs $O(G)$
+operations instead of re-estimating the model, which made 9,999 draws with about 4,900 clusters
+feasible. None of the draws was as extreme as the observed statistic ($p<0.0001$).
+
+\subsection{Beta-binomial shrinkage of office exposure}
+\label{app:shrink}
+
+Office $p$ has $k_p$ single-bid tenders out of $n_p$. Many offices have few tenders, so raw rates
+$k_p/n_p$ are noisy. Assume $k_p \mid \pi_p \sim \text{Binomial}(n_p,\pi_p)$ and
+$\pi_p \sim \text{Beta}(m\mu_a, m(1-\mu_a))$, where $\mu_a$ is the rate of the office's agency and
+$m$ a pseudo-count. The posterior mean is
+\begin{equation}
+\hat\pi_p = \frac{k_p + m\mu_a}{n_p + m},
+\end{equation}
+a weighted average of the raw rate and the agency rate, with more weight on the agency when $n_p$
+is small. Under the model the prior variance is $\tau^2 = \mu(1-\mu)/(m+1)$, and
+$\E[(k_p/n_p - \mu_a)^2] = \tau^2 + \E[\pi_p(1-\pi_p)]/n_p = \tau^2(1-1/n_p) + \mu_a(1-\mu_a)/n_p$.
+Dropping the small term $\tau^2/n_p$ (offices need at least five tenders), a method-of-moments
+estimate is
+\[
+\hat\tau^2 = \frac{1}{P}\sum_p\Big[\Big(\frac{k_p}{n_p}-\mu_a\Big)^2 - \frac{\mu_a(1-\mu_a)}{n_p}\Big],
+\qquad \hat m = \frac{\overline{\mu_a(1-\mu_a)}}{\hat\tau^2} - 1,
+\]
+which gave $\hat m = 3.7$ for 2,338 offices. Measuring exposure on August 2022 -- July 2023 and
+estimating the change only on later data means that noise in $\hat\pi_p$ is independent of the
+outcomes being compared, which removes the regression-to-the-mean bias that would arise if both
+used the same period.
+
+\subsection{Concentration}
+
+For office $p$ in half-year $h$ with winners $j$ holding value shares $s_{jph}$,
+$\text{HHI}_{ph} = \sum_j s_{jph}^2$, ranging from $1/J$ (equal shares among $J$ winners) to 1
+(one winner). Because HHI rises mechanically when there are few awards, the panel regression
+controls for the log number of awards and is weighted by awards.
+
+\subsection{Split conformal prediction and its guarantee}
+\label{app:conformal}
+
+Let $\hat p(x)$ be the predicted probability of a single bid. For a calibration example with label
+$y$, define the non-conformity score $s = 1 - \hat p_y(x)$, where $\hat p_1 = \hat p$ and
+$\hat p_0 = 1-\hat p$. With calibration scores $s_1,\dots,s_n$ and level $\alpha$, let $\hat q$ be the
+$\lceil (n+1)(1-\alpha)\rceil$-th smallest score, and define the prediction set
+\[
+C(x) = \{\,y\in\{0,1\} : 1-\hat p_y(x) \le \hat q\,\}.
+\]
+
+\begin{proposition}
+If the calibration examples and a new example $(X,Y)$ are exchangeable, then
+$\Pr\{Y \in C(X)\} \ge 1-\alpha$, and if scores have no ties,
+$\Pr\{Y \in C(X)\} \le 1-\alpha + 1/(n+1)$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+By exchangeability, the rank of the new score $s_{n+1}$ among $s_1,\dots,s_{n+1}$ is uniform on
+$\{1,\dots,n+1\}$ (ties broken at random). $Y\in C(X)$ exactly when $s_{n+1}\le\hat q$, which
+happens when $s_{n+1}$ is among the $\lceil (n+1)(1-\alpha)\rceil$ smallest, with probability
+$\lceil (n+1)(1-\alpha)\rceil/(n+1) \in [1-\alpha,\,1-\alpha+1/(n+1))$
+\citep{vovk2005,angelopoulos2023}.
+\end{proof}
+
+\emph{Mondrian} conformal prediction computes $\hat q$ separately within each group (here,
+groups of procurement methods), giving the same guarantee within each group. The guarantee needs
+exchangeability between calibration and test data. A change of regime breaks it, which is why
+coverage of single-bid tenders fell after August 2024 even though marginal coverage stayed near
+90\%.
+
+\subsection{Evaluation metrics}
+
+ROC-AUC is the probability that a random single-bid tender is ranked above a random multi-bid
+tender. PR-AUC (average precision) summarises precision across recall levels and, unlike ROC-AUC,
+depends on the base rate: a random ranking scores the base rate, so PR-AUC divided by the base rate
+measures lift. The Brier score is $\frac1N\sum_i(\hat p_i-y_i)^2$. Expected calibration error
+uses ten equal-count bins $B_b$:
+$\text{ECE}=\sum_b \frac{|B_b|}{N}\,\big|\bar y_{B_b}-\bar{\hat p}_{B_b}\big|$.
+
+%==============================================================================
+\section{Reproducibility}
+%==============================================================================
+
+All code is in the repository \citep{repo}: the scraper (\texttt{src/egp}, 18 tests on saved
+pages), the analysis plan with its change log (\texttt{docs/analysis\_plan.md}), the analysis
+scripts (\texttt{analysis/}) and every table and figure (\texttt{reports/}). Raw data are not
+published because newer award pages contain personal names; they can be rebuilt with
+\texttt{python -m egp list}, \texttt{python -m egp details} and \texttt{python -m egp export}.
+
+\end{document}
