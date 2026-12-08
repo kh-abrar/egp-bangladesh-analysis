@@ -248,4 +248,16 @@ and the raw data stays out of the public repository.
   (Aug 2023 - 4 Aug 2024 vs 5 Aug 2024 - May 2025) with PE and
   advertisement-month fixed effects. The mean-reversion placebo becomes a fake
   break at 5 Feb 2024 inside the later pre-period, using the same exposure.
+- 8 Dec 2026 (before estimating RQ2): section 7 implemented with these
+  choices. (a) The office and agency track records are computed **as of the
+  advertisement date** from awards already signed before it (time-aware, no
+  in-fold target encoding needed); the PE rate is shrunk towards the agency
+  rate. (b) The frozen-model comparison is made symmetric: a model frozen on
+  5 Aug 2023 tested on tenders advertised Aug 2023 - May 2024 (a normal year)
+  vs a model frozen on 5 Aug 2024 tested on Aug 2024 - May 2025. Each training
+  set is "everything signed before the freeze date"; a random 20% hold-out is
+  used for early stopping and conformal calibration. (c) Monthly retraining
+  (Aug 2023 - May 2025) uses LightGBM on tabular features only, to keep
+  run time reasonable. (d) Because the single-bid base rate halves, PR-AUC is
+  also reported relative to the base rate (lift).
 
