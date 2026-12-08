@@ -13,7 +13,7 @@ This repository holds the data pipeline, the analysis plan and the analysis.
 |---|---|
 | Data collection | Done: 907,405 award notices (2012-2026); award pages for every contract signed Aug 2022 - Dec 2025 (321,098) plus a 1-in-10 sample for 2019 - Jul 2022 (29,954) |
 | [Analysis plan](docs/analysis_plan.md) | Written before the full-data analysis, with a change log |
-| RQ1: did competition change? | First estimates done ([single bids](reports/rq1_preliminary.md), [contractors](reports/rq1_contractors.md), [dose-response](reports/rq1_dose_response.md)); robustness checks in progress |
+| RQ1: did competition change? | First estimates done ([single bids](reports/rq1_preliminary.md), [contractors](reports/rq1_contractors.md), [dose-response](reports/rq1_dose_response.md), [robustness](reports/rq1_robustness.md)); write-up to do |
 | RQ2: predicting single-bid tenders | Not started |
 
 ### First results (preliminary)
@@ -29,6 +29,14 @@ This repository holds the data pipeline, the analysis plan and the analysis.
 - Allowing for a linear time trend gives a smaller drop of 4.0 points
   (2.5-5.5); single bids were somewhat lower in FY2024 than in FY2023, though
   FY2020-FY2024 show no sustained decline (14-18%).
+- The drop survives every pre-specified check
+  ([robustness](reports/rq1_robustness.md)): timing by signing date (-5.7),
+  adding offices that joined later, dropping June tenders, controlling for
+  each office's tender volume, dropping the largest offices (-6.0), two-way
+  clustering, a logit model (odds ratio 0.33) and a wild cluster bootstrap
+  (p < 0.0001). It appears in every division, procurement method, award type
+  and large agency; the biggest fall is at the Roads & Highways Department
+  (28.0% before, -20.8 points).
 - The offices that relied most on single bids before changed most: in the
   third of offices with the highest single-bid share in Aug 2022 - Jul 2023,
   the share fell from 30.0% to 11.9%, 12.6 points more than in the middle
@@ -50,6 +58,7 @@ python analysis/sample.py                  # analysis sample + reports/qc.md
 python analysis/rq1_main.py                # single-bid estimates and figures
 python analysis/rq1_contractors.py         # contractor and concentration outcomes
 python analysis/rq1_dose.py                # which offices changed most
+python analysis/rq1_robustness.py          # robustness and subgroups
 ```
 
 ## Data source
