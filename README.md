@@ -5,16 +5,18 @@ government procurement (e-GP) change after the change of government on
 5 August 2024? And can we tell, when a tender is published, whether it will
 attract only one bid?
 
-This repository holds the data pipeline, the analysis plan and the analysis.
+This repository holds the data pipeline, the analysis plan, the analysis and the
+[report (PDF)](report/main.pdf).
 
-## Status (7 December 2026)
+## Status (8 December 2026)
 
 | Part | State |
 |---|---|
 | Data collection | Done: 907,405 award notices (2012-2026); award pages for every contract signed Aug 2022 - Dec 2025 (321,098) plus a 1-in-10 sample for 2019 - Jul 2022 (29,954) |
 | [Analysis plan](docs/analysis_plan.md) | Written before the full-data analysis, with a change log |
-| RQ1: did competition change? | First estimates done ([single bids](reports/rq1_preliminary.md), [contractors](reports/rq1_contractors.md), [dose-response](reports/rq1_dose_response.md), [robustness](reports/rq1_robustness.md)); write-up to do |
-| RQ2: predicting single-bid tenders | First results done ([results](reports/rq2_results.md)); write-up to do |
+| RQ1: did competition change? | First estimates done ([single bids](reports/rq1_preliminary.md), [contractors](reports/rq1_contractors.md), [dose-response](reports/rq1_dose_response.md), [robustness](reports/rq1_robustness.md)) |
+| RQ2: predicting single-bid tenders | Done ([results](reports/rq2_results.md)) |
+| [Report](report/main.pdf) | First full draft (14 pages, LaTeX source in `report/`) |
 
 ### First results (preliminary)
 
