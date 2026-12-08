@@ -58,7 +58,8 @@ def fiscal_month(ts: pd.Series) -> pd.Series:
     return ((ts.dt.month - 7) % 12) + 1
 
 
-def build(processed: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+def build(processed: Path, stable_only: bool = True) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    """stable_only=False keeps PEs first seen after 5 Aug 2024 (robustness check)."""
     d = pd.read_parquet(processed / "award_details.parquet")
     qc: dict = {"detail_pages": len(d)}
 
@@ -109,7 +110,7 @@ def build(processed: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     complete = d.adv_month.between(first_complete, last_complete)
 
     stable_pes = set(d.loc[d.contract_signed < REGIME, "pe"])
-    stable = d.pe.isin(stable_pes)
+    stable = d.pe.isin(stable_pes) if stable_only else pd.Series(True, index=d.index)
 
     base = (
         in_window & complete & stable & d.has_bid_counts & ~d.bad_counts
