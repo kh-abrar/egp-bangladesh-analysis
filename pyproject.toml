@@ -17,7 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
-analysis = ["pyfixest>=0.30", "matplotlib>=3.8", "scipy>=1.11"]
+analysis = ["pyfixest>=0.30", "matplotlib>=3.8", "scipy>=1.11", "scikit-learn>=1.4", "lightgbm>=4.0"]
 
 [project.scripts]
 egp = "egp.cli:main"
