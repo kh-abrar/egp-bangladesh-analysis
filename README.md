@@ -8,17 +8,19 @@ attract only one bid?
 This repository holds the data pipeline, the analysis plan, the analysis and the
 [report (PDF)](report/main.pdf).
 
-## Status (8 December 2026)
+Author: Khandaker Abrar Yasir
+
+## Status (12 December 2026)
 
 | Part | State |
 |---|---|
 | Data collection | Done: 907,405 award notices (2012-2026); award pages for every contract signed Aug 2022 - Dec 2025 (321,098) plus a 1-in-10 sample for 2019 - Jul 2022 (29,954) |
 | [Analysis plan](docs/analysis_plan.md) | Written before the full-data analysis, with a change log |
-| RQ1: did competition change? | First estimates done ([single bids](reports/rq1_preliminary.md), [contractors](reports/rq1_contractors.md), [dose-response](reports/rq1_dose_response.md), [robustness](reports/rq1_robustness.md)) |
+| RQ1: did competition change? | Done ([single bids](reports/rq1_main.md), [contractors](reports/rq1_contractors.md), [dose-response](reports/rq1_dose_response.md), [robustness](reports/rq1_robustness.md)) |
 | RQ2: predicting single-bid tenders | Done ([results](reports/rq2_results.md)) |
-| [Report](report/main.pdf) | First full draft (14 pages, LaTeX source in `report/`) |
+| [Report](report/main.pdf) | Full draft (15 pages with a mathematical appendix; LaTeX source in `report/`) |
 
-### First results (preliminary)
+### Main results
 
 ![Single-bid share by advertisement month](reports/fig_monthly_single_bid.png)
 
@@ -58,7 +60,7 @@ This repository holds the data pipeline, the analysis plan, the analysis and the
 
 ![Frozen vs retrained predictions](reports/fig_rq2_monthly.png)
 
-These are first estimates; see the reports for intervals, tests and caveats.
+See the [report](report/main.pdf) and the files in `reports/` for intervals, tests and caveats.
 
 ## Reproducing the analysis
 
@@ -85,7 +87,9 @@ run by the Bangladesh Public Procurement Authority (BPPA).
 | `GET /resources/common/ViewAwardedContracts.jsp?pkgLotId=..&tenderid=..` | One award: agency, funding, project, package, all dates, contract price (BDT), contractor and tenderer ID, beneficial owners, addresses, authorised officer, and **number of tenders sold / received / responsive**. |
 
 **Known break in the data.** The bid counts appear on award pages from 2012
-until about 21 December 2025 and are missing from pages after that. The
+until late 2025: they are on every award signed through September 2025, then
+thin out (98.9% of awards signed in October, 85.2% in November, 26.4% in
+December) and are missing after that. The
 parser records this per award in `has_bid_counts`.
 
 The portal does not answer from outside Bangladesh-facing networks in all
@@ -99,7 +103,7 @@ cd E:\Ce\procurement
 py -m venv .venv
 .venv\Scripts\activate
 pip install -e ".[dev]"
-pytest                      # 16 tests, run on saved real pages
+pytest                      # 18 tests, run on saved real pages
 ```
 
 ## Collecting the data

@@ -1,6 +1,6 @@
-# RQ1 preliminary results
+# RQ1 main results: single bids
 
-Sample: 271,020 awards from 4,873 procuring entities (see qc.md). Linear probability models with PE and fiscal-month fixed effects; 95% intervals from standard errors clustered by PE. Wild bootstrap and the remaining robustness checks are still to do.
+Sample: 271,020 awards from 4,873 procuring entities (see qc.md). Linear probability models with PE and fiscal-month fixed effects; 95% intervals from standard errors clustered by PE. Robustness checks, subgroups and the wild cluster bootstrap are in rq1_robustness.md.
 
 ## Single-bid share (primary outcome)
 

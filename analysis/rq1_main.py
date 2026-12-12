@@ -3,7 +3,7 @@
     python analysis/rq1_main.py [--data data/analysis] [--reports reports]
 
 Needs: pyfixest, matplotlib. Reads the samples written by analysis/sample.py.
-Writes reports/rq1_preliminary.md and reports/fig_*.png.
+Writes reports/rq1_main.md and reports/fig_*.png.
 """
 
 from __future__ import annotations
@@ -151,12 +151,12 @@ def write_report(res: dict, es: pd.DataFrame, w: float, p: float, ls: pd.DataFra
     mn = res["main"]
     base = res["pre_means"]["single_bid"]
     L = [
-        "# RQ1 preliminary results",
+        "# RQ1 main results: single bids",
         "",
         (f"Sample: {res['n']:,} awards from {res['n_pe']:,} procuring entities (see qc.md). "
          "Linear probability models with PE and fiscal-month fixed effects; "
-         "95% intervals from standard errors clustered by PE. Wild bootstrap and the "
-         "remaining robustness checks are still to do."),
+         "95% intervals from standard errors clustered by PE. Robustness checks, "
+         "subgroups and the wild cluster bootstrap are in rq1_robustness.md."),
         "",
         "## Single-bid share (primary outcome)",
         "",
@@ -221,8 +221,8 @@ def main() -> None:
     ls = long_series(pt)
     plot_monthly(monthly(s, pt), rep / "fig_monthly_single_bid.png")
     plot_event(es, rep / "fig_event_study.png")
-    write_report(res, es, w, p, ls, rep / "rq1_preliminary.md")
-    print((rep / "rq1_preliminary.md").read_text(encoding="utf-8"))
+    write_report(res, es, w, p, ls, rep / "rq1_main.md")
+    print((rep / "rq1_main.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
